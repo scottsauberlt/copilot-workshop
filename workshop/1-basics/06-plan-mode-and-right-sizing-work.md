@@ -1,6 +1,6 @@
 # 6. Plan mode and right-sizing work
 
-**Time:** 5 min · **Talk tip:** 5
+**Time:** 5 min
 
 ## Problem: AI getting confused
 

@@ -1,6 +1,6 @@
 # 3. Agent verification
 
-**Time:** 10 min · **Talk tip:** 2
+**Time:** 10 min
 
 ## Problem: Agents will just do things
 

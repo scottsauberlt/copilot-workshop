@@ -1,6 +1,6 @@
 # 12. Copilot code review and PR classifiers
 
-**Time:** 5 min · **Talk tip:** 9
+**Time:** 5 min
 
 ## Problem: Writing faster, more to review
 

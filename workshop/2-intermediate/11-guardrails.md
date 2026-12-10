@@ -1,6 +1,6 @@
 # 11. The right guardrails
 
-**Time:** 10 min · **Talk tip:** 6, 7, 8
+**Time:** 10 min
 
 ## Problem: The same mistake twice
 

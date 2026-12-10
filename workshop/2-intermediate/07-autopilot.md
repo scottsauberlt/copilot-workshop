@@ -1,6 +1,6 @@
 # 7. Autopilot mode
 
-**Time:** 10 min · **Talk tip:** 1
+**Time:** 10 min
 
 ## Problem: Continuously allowing
 

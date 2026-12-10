@@ -22,32 +22,32 @@ Slides: [PowerPoint](slides/GitHub%20Copilot%20-%20From%20Prompt%20to%20Pull%20R
 
 ## Agenda
 
-| Time | Module | Talk tip |
-| --- | --- | --- |
-| 5:00 | Pizza, drinks, socializing | |
-| 5:15 | Intro and [setup check](0-setup.md) | |
-| **Part 1** | **Basics** | |
-| 5:25 | [1. Meet the Copilot App](1-basics/01-copilot-app.md) |  |
-| 5:35 | [2. Prompting, models, and effort](1-basics/02-prompting-models-effort.md) |  |
-| 5:45 | [3. Agent verification](1-basics/03-agent-verification.md) | Tip 2 |
-| 5:55 | [4. Context and token management](1-basics/04-context-and-tokens.md) | Tip 3 |
-| 6:05 | [5. Right-sizing AGENTS.md](1-basics/05-agents-md.md) | Tip 4 |
-| 6:15 | [6. Plan mode and right-sizing work](1-basics/06-plan-mode-and-right-sizing-work.md) | Tip 5 |
-| 6:20 | [Workflow: Basic](1-basics/workflow-basic.md) | Live demo |
-| 6:35 | Break | |
-| **Part 2** | **Intermediate** | |
-| 6:40 | [7. Autopilot mode](2-intermediate/07-autopilot.md) | Tip 1 |
-| 6:50 | [8. Built-in commands and skills](2-intermediate/08-commands-and-skills.md) |  |
-| 7:00 | [9. Parallel sessions, worktrees, and Fusion](2-intermediate/09-parallel-sessions-and-worktrees.md) |  |
-| 7:10 | [10. MCP servers and CLIs](2-intermediate/10-mcp-and-clis.md) |  |
-| 7:20 | [11. The right guardrails](2-intermediate/11-guardrails.md) | Tips 6, 7, 8 |
-| 7:30 | [12. Copilot code review and PR classifiers](2-intermediate/12-code-review.md) | Tip 9 |
-| 7:35 | [Workflow: /ship-it](2-intermediate/workflow-ship-it.md) | Live demo |
-| 7:45 | Break | |
-| **Part 3** | **Advanced** | |
-| 7:50 | [13. GitHub Agentic Workflows](3-advanced/13-agentic-workflows.md) |  |
-| 8:00 | [14. Software factory](3-advanced/14-software-factory.md) | Live demo |
-| 8:10 | JetBrains giveaway | |
+| Time | Module |
+| --- | --- |
+| 5:00 | Pizza, drinks, socializing |
+| 5:15 | Intro and [setup check](0-setup.md) |
+| **Part 1** | **Basics** |
+| 5:25 | [1. Meet the Copilot App](1-basics/01-copilot-app.md) |
+| 5:35 | [2. Prompting, models, and effort](1-basics/02-prompting-models-effort.md) |
+| 5:45 | [3. Agent verification](1-basics/03-agent-verification.md) |
+| 5:55 | [4. Context and token management](1-basics/04-context-and-tokens.md) |
+| 6:05 | [5. Right-sizing AGENTS.md](1-basics/05-agents-md.md) |
+| 6:15 | [6. Plan mode and right-sizing work](1-basics/06-plan-mode-and-right-sizing-work.md) |
+| 6:20 | [Workflow: Basic](1-basics/workflow-basic.md) |
+| 6:35 | Break |
+| **Part 2** | **Intermediate** |
+| 6:40 | [7. Autopilot mode](2-intermediate/07-autopilot.md) |
+| 6:50 | [8. Built-in commands and skills](2-intermediate/08-commands-and-skills.md) |
+| 7:00 | [9. Parallel sessions, worktrees, and Fusion](2-intermediate/09-parallel-sessions-and-worktrees.md) |
+| 7:10 | [10. MCP servers and CLIs](2-intermediate/10-mcp-and-clis.md) |
+| 7:20 | [11. The right guardrails](2-intermediate/11-guardrails.md) |
+| 7:30 | [12. Copilot code review and PR classifiers](2-intermediate/12-code-review.md) |
+| 7:35 | [Workflow: /ship-it](2-intermediate/workflow-ship-it.md) |
+| 7:45 | Break |
+| **Part 3** | **Advanced** |
+| 7:50 | [13. GitHub Agentic Workflows](3-advanced/13-agentic-workflows.md) |
+| 8:00 | [14. Software factory](3-advanced/14-software-factory.md) |
+| 8:10 | JetBrains giveaway |
 
 ## For the facilitator
 

@@ -1,6 +1,6 @@
 # 4. Context and token management
 
-**Time:** 10 min · **Talk tip:** 3
+**Time:** 10 min
 
 ## Problem: Agents need context
 

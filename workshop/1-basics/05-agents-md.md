@@ -1,6 +1,6 @@
 # 5. Right-sizing AGENTS.md
 
-**Time:** 10 min · **Talk tip:** 4
+**Time:** 10 min
 
 ## Problem: You have instructions
 
