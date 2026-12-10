@@ -1,6 +1,6 @@
 # copilot-workshop
 
-A small **HR Employee Management** app for a GitHub Copilot workshop, built with **.NET 10** and **Blazor WebAssembly**.
+A small **HR Employee Management** app for a GitHub Copilot workshop, built with **.NET 11** and **Blazor WebAssembly**.
 
 ## Features
 
@@ -12,7 +12,7 @@ A small **HR Employee Management** app for a GitHub Copilot workshop, built with
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 
 ## Run the app
 
