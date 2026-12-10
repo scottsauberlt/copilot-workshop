@@ -28,7 +28,7 @@ dotnet format --verify-no-changes              # CI fails if formatting is off
 ## Conventions
 
 - Add or update tests for every behavior change. Use API tests for endpoints and bUnit tests for pages.
-- Don't add `Version` attributes to `PackageReference`. Set versions in `Directory.Packages.props`, then run `dotnet restore` and commit the `packages.lock.json` changes.
+- Don't add `Version` attributes to `PackageReference`. Set versions in `Directory.Packages.props`.
 - Validate input with DataAnnotations on the shared edit models. Check uniqueness and other rules on the server, and return `ValidationProblem`.
 - The database is created with `EnsureCreated` (no migrations). After changing an entity, delete `hrapp.db`.
 - SQLite can't order or sum `decimal` columns in SQL. Do that work in memory.

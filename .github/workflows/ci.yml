@@ -18,8 +18,8 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Restore (locked)
-        run: dotnet restore --locked-mode
+      - name: Restore
+        run: dotnet restore
 
       - name: Build
         run: dotnet build --no-restore

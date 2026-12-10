@@ -42,7 +42,7 @@ dotnet test --coverage --coverage-output-format cobertura
 ## Code quality
 
 - Build settings live in `Directory.Build.props`: nullable, warnings as errors, and the recommended .NET analyzers. Code style lives in `.editorconfig`. Check formatting with `dotnet format --verify-no-changes`.
-- Package versions are managed centrally in `Directory.Packages.props`, and restores are locked with `packages.lock.json`. After changing a package, run `dotnet restore` and commit the updated lock files.
+- Package versions are managed centrally in `Directory.Packages.props`.
 - GitHub Actions run build, format, tests with coverage, and secret scanning (`ci.yml`), plus CodeQL (`codeql.yml`). Dependabot keeps NuGet packages and Actions up to date.
 - [AGENTS.md](AGENTS.md) is a guide for AI coding agents. Architecture decisions are recorded in [docs/adr](docs/adr).
 
