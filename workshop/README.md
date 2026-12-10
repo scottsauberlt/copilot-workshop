@@ -11,7 +11,7 @@ Every module follows the same shape as the talk [The 10 Most Common Agentic Codi
 
 Each part ends with a workflow that puts the modules together: Basic, then `/ship-it`, then the factory.
 
-Slides: open [slides/index.html](slides/index.html) in a browser and use the arrow keys. The module numbers match.
+Slides: [PowerPoint](slides/GitHub%20Copilot%20-%20From%20Prompt%20to%20Pull%20Request.pptx), or open [slides/index.html](slides/index.html) in a browser and use the arrow keys. The module numbers match.
 
 ## Before you arrive
 
