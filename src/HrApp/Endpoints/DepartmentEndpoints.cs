@@ -24,7 +24,7 @@ public static class DepartmentEndpoints
                 ? Results.Ok(department)
                 : Results.NotFound());
 
-        group.MapPost("/", async (DepartmentEditModel model, HrDbContext db) =>
+        group.MapPost("/", async (DepartmentEditModel model, HrDbContext db, ILogger<Program> logger) =>
         {
             if (await ValidateAsync(model, db, existingId: null) is { } problem)
             {
@@ -34,12 +34,13 @@ public static class DepartmentEndpoints
             var department = new Department { Name = model.Name.Trim(), Description = model.Description };
             db.Departments.Add(department);
             await db.SaveChangesAsync();
+            Log.DepartmentCreated(logger, department.Id);
 
             return Results.Created($"/api/departments/{department.Id}",
                 new DepartmentDto(department.Id, department.Name, department.Description, 0));
         });
 
-        group.MapPut("/{id:int}", async (int id, DepartmentEditModel model, HrDbContext db) =>
+        group.MapPut("/{id:int}", async (int id, DepartmentEditModel model, HrDbContext db, ILogger<Program> logger) =>
         {
             var department = await db.Departments.FindAsync(id);
             if (department is null)
@@ -55,11 +56,12 @@ public static class DepartmentEndpoints
             department.Name = model.Name.Trim();
             department.Description = model.Description;
             await db.SaveChangesAsync();
+            Log.DepartmentUpdated(logger, id);
 
             return Results.NoContent();
         });
 
-        group.MapDelete("/{id:int}", async (int id, HrDbContext db) =>
+        group.MapDelete("/{id:int}", async (int id, HrDbContext db, ILogger<Program> logger) =>
         {
             var department = await db.Departments.FindAsync(id);
             if (department is null)
@@ -69,6 +71,7 @@ public static class DepartmentEndpoints
 
             if (await db.Employees.AnyAsync(e => e.DepartmentId == id))
             {
+                Log.DepartmentDeleteBlocked(logger, id);
                 return Results.Problem(
                     statusCode: StatusCodes.Status409Conflict,
                     title: "Department has employees",
@@ -77,6 +80,7 @@ public static class DepartmentEndpoints
 
             db.Departments.Remove(department);
             await db.SaveChangesAsync();
+            Log.DepartmentDeleted(logger, id);
 
             return Results.NoContent();
         });

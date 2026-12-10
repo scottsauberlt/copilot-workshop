@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using HrApp.Shared;
 
 namespace HrApp.Client.Services;

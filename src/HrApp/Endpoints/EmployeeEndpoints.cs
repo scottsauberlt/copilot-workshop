@@ -40,7 +40,7 @@ public static class EmployeeEndpoints
                 ? Results.Ok(employee)
                 : Results.NotFound());
 
-        group.MapPost("/", async (EmployeeEditModel model, HrDbContext db) =>
+        group.MapPost("/", async (EmployeeEditModel model, HrDbContext db, ILogger<Program> logger) =>
         {
             if (await ValidateAsync(model, db, existingId: null) is { } problem)
             {
@@ -52,11 +52,12 @@ public static class EmployeeEndpoints
             db.Employees.Add(employee);
             await db.SaveChangesAsync();
 
+            Log.EmployeeCreated(logger, employee.Id);
             var created = await db.Employees.Where(e => e.Id == employee.Id).Select(ToDto).FirstAsync();
             return Results.Created($"/api/employees/{employee.Id}", created);
         });
 
-        group.MapPut("/{id:int}", async (int id, EmployeeEditModel model, HrDbContext db) =>
+        group.MapPut("/{id:int}", async (int id, EmployeeEditModel model, HrDbContext db, ILogger<Program> logger) =>
         {
             var employee = await db.Employees.FindAsync(id);
             if (employee is null)
@@ -71,11 +72,12 @@ public static class EmployeeEndpoints
 
             Apply(model, employee);
             await db.SaveChangesAsync();
+            Log.EmployeeUpdated(logger, id);
 
             return Results.NoContent();
         });
 
-        group.MapDelete("/{id:int}", async (int id, HrDbContext db) =>
+        group.MapDelete("/{id:int}", async (int id, HrDbContext db, ILogger<Program> logger) =>
         {
             var employee = await db.Employees.FindAsync(id);
             if (employee is null)
@@ -85,6 +87,7 @@ public static class EmployeeEndpoints
 
             db.Employees.Remove(employee);
             await db.SaveChangesAsync();
+            Log.EmployeeDeleted(logger, id);
 
             return Results.NoContent();
         });

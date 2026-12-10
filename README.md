@@ -30,7 +30,21 @@ The database file `hrapp.db` is created in the folder you run the command from. 
 dotnet test
 ```
 
-The tests start the real app in memory with `WebApplicationFactory`, and each test gets its own temporary SQLite database.
+- `tests/HrApp.Tests/Api`: integration tests that start the real app in memory with `WebApplicationFactory`. Each test gets its own temporary SQLite database.
+- `tests/HrApp.Tests/Client`: [bUnit](https://bunit.dev) component tests that render the Blazor pages against that in-memory API.
+
+The tests use xUnit v3 on Microsoft.Testing.Platform (configured in `global.json`). To collect code coverage, run:
+
+```bash
+dotnet test --coverage --coverage-output-format cobertura
+```
+
+## Code quality
+
+- Build settings live in `Directory.Build.props`: nullable, warnings as errors, and the recommended .NET analyzers. Code style lives in `.editorconfig`. Check formatting with `dotnet format --verify-no-changes`.
+- Package versions are managed centrally in `Directory.Packages.props`, and restores are locked with `packages.lock.json`. After changing a package, run `dotnet restore` and commit the updated lock files.
+- GitHub Actions run build, format, tests with coverage, and secret scanning (`ci.yml`), plus CodeQL (`codeql.yml`). Dependabot keeps NuGet packages and Actions up to date.
+- [AGENTS.md](AGENTS.md) is a guide for AI coding agents. Architecture decisions are recorded in [docs/adr](docs/adr).
 
 ## Project structure
 
@@ -45,7 +59,10 @@ src/
     Services/        Typed HttpClient wrappers for the API
   HrApp.Shared/      DTOs and validation models shared by the client and server
 tests/
-  HrApp.Tests/       xUnit API integration tests
+  HrApp.Tests/
+    Api/             API integration tests
+    Client/          bUnit component tests
+docs/adr/            Architecture decision records
 ```
 
 ### How it fits together
@@ -66,4 +83,4 @@ flowchart LR
 4. Add a **manager** relationship so an employee can report to another employee.
 5. Track **time off requests** with a new entity, API, and pages.
 6. Add a **salary by department** report to the dashboard.
-7. Write **bUnit** component tests for the employee form.
+7. Add a **bUnit** test for a page you changed, then compare coverage before and after.
