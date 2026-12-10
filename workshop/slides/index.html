@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Copilot: from Prompt to Pull Request</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #0B1628;
+  --title: #8EA9D0;
+  --text: #FBFCFE;
+  --soft: #C3CFE2;
+  --accent: #6FB6FF;
+  --panel: #13233F;
+  --rule: #2B4267;
+}
+section {
+  padding: 128px;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Carlito', 'Trebuchet MS', Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+section.content { background: var(--bg); }
+section.divider {
+  background-color: #0F2F5C;
+  background-image: linear-gradient(180deg, #123A70 0%, #0B1628 100%);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+h1, h2, h3 { margin: 0; font-family: 'Carlito', 'Trebuchet MS', Arial, sans-serif; }
+h1 { font-size: 150px; font-weight: 700; line-height: 1.08; color: var(--text); max-width: 1600px; }
+.cover h1 { font-size: 120px; }
+h2 { font-size: 80px; font-weight: 400; line-height: 1.1; color: var(--title); margin-bottom: 48px; }
+h3 { font-size: 44px; font-weight: 700; line-height: 1.2; color: var(--title); margin-bottom: 24px; }
+p { margin: 0; }
+.divider .sub { font-size: 56px; font-weight: 700; line-height: 1.25; color: var(--text); margin-top: 40px; max-width: 1500px; }
+.corner { position: absolute; top: 28px; right: 40px; width: 1100px; text-align: right; font-size: 28px; color: var(--title); }
+.foot-left { position: absolute; left: 40px; bottom: 36px; width: 800px; text-align: left; font-size: 36px; color: var(--text); }
+.foot-right { position: absolute; right: 40px; bottom: 36px; width: 600px; text-align: right; font-size: 36px; color: var(--text); }
+ul { margin: 0; padding-left: 44px; font-size: 44px; line-height: 1.3; }
+ul li { margin-bottom: 20px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.col ul { font-size: 40px; }
+.stat { background: var(--panel); border: 2px solid var(--rule); padding: 44px 48px; }
+.stat .bignum { font-size: 180px; font-weight: 700; line-height: 1; color: var(--text); margin-bottom: 20px; }
+.stat .stattext { font-size: 36px; line-height: 1.3; color: var(--soft); }
+.steps { display: flex; flex-direction: column; gap: 22px; }
+.step { display: flex; gap: 24px; align-items: baseline; }
+.step .num { font-size: 44px; font-weight: 700; color: var(--title); width: 64px; flex: none; }
+.step .steptext { font-size: 44px; line-height: 1.3; color: var(--text); }
+.wf { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 72px; }
+.wf.one { grid-template-columns: 1fr; }
+.wf .steps { gap: 12px; }
+.wf .step .num { font-size: 30px; width: 52px; }
+.wf .step .steptext { font-size: 30px; line-height: 1.25; }
+.wf.one .step .num { font-size: 44px; width: 64px; }
+.wf.one .step .steptext { font-size: 44px; }
+.step.gate .steptext { font-weight: 700; color: var(--accent); }
+.note { margin-top: auto; font-size: 32px; line-height: 1.3; color: var(--soft); border-left: 8px solid var(--accent); padding: 8px 0 8px 28px; }
+
+html, body { margin: 0; background: #000; }
+#stage section { position: relative; box-sizing: border-box; width: 1920px; height: 1080px; overflow: hidden; margin: 0 auto 24px; }
+#stage section aside { display: none; }
+#count { display: none; }
+.js, .js body { height: 100%; overflow: hidden; }
+.js #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.js #stage section { position: absolute; inset: 0; margin: 0; display: none; }
+.js #stage section.on { display: flex; }
+.js #count { display: block; position: fixed; right: 12px; bottom: 8px; font: 14px Arial, sans-serif; color: #8EA9D0; opacity: .7; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="divider cover" data-transition="fade">
+<h1>GitHub Copilot: from Prompt to Pull Request</h1>
+<p class="sub">(a hands-on workshop in the Copilot App)</p>
+<p class="foot-left">Slides at scottsauber.com</p>
+<p class="foot-right">@scottsauber</p>
+</section>
+<section id="audience" class="content" data-transition="fade">
+<h2>Audience</h2>
+<ul>
+<li>Anyone building with Copilot</li>
+<li>Whether AI writes 1% of your code, or 100%</li>
+<li>We work in the Copilot App tonight. The Copilot CLI runs underneath it.</li>
+<li>If you’re at 1%, some of this may be overwhelming. Fair warning.</li>
+</ul>
+</section>
+<section id="poll" class="content" data-transition="fade">
+<h2>Poll</h2>
+<ul>
+<li>How many people using Copilot in VS Code or Visual Studio?</li>
+<li>Copilot CLI?</li>
+<li>Copilot App?</li>
+<li>Claude Code?</li>
+<li>Codex? Cursor?</li>
+<li>Something else?</li>
+</ul>
+</section>
+<section id="agenda" class="content" data-transition="fade">
+<h2>Agenda</h2>
+<div class="two">
+<div class="col"><h3>Basics</h3>
+<ul>
+<li>The Copilot App</li>
+<li>Prompting, models, and effort</li>
+<li>Agent verification</li>
+<li>Context management</li>
+<li>Right-sizing AGENTS.md</li>
+<li>Plan mode and right-sizing work</li>
+<li>Workflow: Basic</li>
+</ul>
+</div>
+<div class="col"><h3>Intermediate and advanced</h3>
+<ul>
+<li>Autopilot</li>
+<li>Commands and skills</li>
+<li>Parallel sessions and worktrees</li>
+<li>MCP servers and CLIs</li>
+<li>The right guardrails</li>
+<li>Code review, then /ship-it</li>
+<li>Agentic Workflows and the software factory</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="goals" class="content" data-transition="fade">
+<h2>Goals</h2>
+<ul>
+<li>Things you should start doing on Monday</li>
+<li>Things you should stop doing on Monday</li>
+<li>Leave with a harness you built: a verify script, an AGENTS.md, and skills</li>
+<li>Leave with a /ship-it that takes an issue to a draft pull request</li>
+</ul>
+</section>
+<section id="whoami" class="content" data-transition="fade">
+<h2>Who am I?</h2>
+<ul>
+<li>Director of Engineering at Lean TECHniques</li>
+<li>Microsoft MVP</li>
+<li>Dometrain Author</li>
+<li>Redgate Community Ambassador</li>
+<li>Co-organizer of Iowa .NET User Group and Iowa Code Camp</li>
+</ul>
+</section>
+<section id="now" class="content" data-transition="fade">
+<h2>What am I doing now?</h2>
+<ul>
+<li>Agents write 99.9% of my code</li>
+<li>I’m easily 10x faster, and quality is also up</li>
+<li>Enforce quality in the pipeline: tests, cyclomatic complexity, and more</li>
+<li>Moving into software factories</li>
+<li>If you’re on a $50 Copilot budget, you can’t do this for very long</li>
+<li>I train internally and externally on AI, both Copilot and Claude</li>
+</ul>
+</section>
+<section id="chatbot" class="divider" data-transition="fade">
+<h1>A chatbot responds. An agent acts.</h1>
+</section>
+<section id="cycle" class="content" data-transition="fade">
+<h2>Where are we today?</h2>
+<div class="two">
+<div class="stat"><p class="bignum">28.25h</p><h3>Before AI coding</h3><p class="stattext">Code takes 8 hours. Test takes 4 hours.</p></div>
+<div class="stat"><p class="bignum">17h</p><h3>After AI coding</h3><p class="stattext">Code takes 30 minutes. Test takes 15 minutes. Planning is now 47% of the cycle.</p></div>
+</div>
+<p class="note">Example cycle time for one change, from plan through monitor. Assumes a streamlined process.</p>
+</section>
+<section id="impact" class="content" data-transition="fade">
+<h2>What’s the impact of this?</h2>
+<ul>
+<li>Agent-first developers see 2x to 10x the code throughput</li>
+<li>You read far more code than you write</li>
+<li>The bottleneck moves to product and requirements</li>
+<li>Manual gates like change boards and manual QA can’t keep up</li>
+</ul>
+</section>
+<section id="same" class="content" data-transition="fade">
+<h2>The fundamentals don’t change</h2>
+<div class="two">
+<div class="col"><h3>Still matters</h3>
+<ul>
+<li>Fast feedback</li>
+<li>Working in small batches</li>
+<li>Automated tests</li>
+<li>CI/CD</li>
+</ul>
+</div>
+<div class="col"><h3>Still matters</h3>
+<ul>
+<li>Infrastructure as code</li>
+<li>Database automation</li>
+<li>Monitoring and observability</li>
+<li>A learning culture</li>
+</ul>
+</div>
+</div>
+<p class="note">What’s good for agents was usually good for humans too.</p>
+</section>
+<section id="amplifies" class="content" data-transition="fade">
+<h2>AI amplifies problems you already had</h2>
+<ul>
+<li>Rubber-stamped PRs, or one senior reviewing everything</li>
+<li>Tests nobody trusts</li>
+<li>People catching what a formatter, linter, or scanner could</li>
+<li>An app that’s hard to run locally, and unclear stories</li>
+<li>You still own the code. Not the AI.</li>
+</ul>
+</section>
+<section id="harness" class="content" data-transition="fade">
+<h2>The biggest difference is speed and quality… if…</h2>
+<ul>
+<li>We’re seeing 2x to 10x speed with agents, while also improving quality</li>
+<li>Only if you embrace agentic-first delivery</li>
+<li>And only if you build a harness around your agent</li>
+<li>Tonight you build that harness</li>
+</ul>
+</section>
+<section id="setup" class="content" data-transition="fade">
+<h2>Lab: Setup (5 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Fork and clone github.com/scottsauberlt/copilot-workshop</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Run the tests: dotnet test</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Run the app: dotnet run --project src/HrApp</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Open the repo in the Copilot App and sign in</p></div>
+</div>
+<p class="note">Done when the tests pass, the app opens, and the Copilot App shows your repo.</p>
+</section>
+<section id="part-1" class="divider" data-transition="fade">
+<h1>Part 1: Basics</h1>
+<p class="sub">5:25 to 6:35 · Prompt well, verify everything, and keep context small</p>
+</section>
+<section id="m-app" class="divider" data-transition="fade">
+<h1>Meet the Copilot App</h1>
+<p class="sub">Module 1</p>
+</section>
+<section id="m-app-problem" class="content" data-transition="fade">
+<p class="corner">Module 1: Meet the Copilot App</p>
+<h2>Problem: One chat, one file, one agent</h2>
+<ul>
+<li>Chat in a side panel of your editor keeps you thinking one file and one question at a time</li>
+<li>A terminal shows one agent. You can’t see or steer several pieces of work.</li>
+</ul>
+</section>
+<section id="m-app-solution" class="content" data-transition="fade">
+<p class="corner">Module 1: Meet the Copilot App</p>
+<h2>Solution: Make the Copilot App home base</h2>
+<ul>
+<li>Make the Copilot App your home base for agent work</li>
+<li>One place for sessions, projects, plans, diffs, and pull requests</li>
+<li>Everything tonight runs from the App</li>
+</ul>
+</section>
+<section id="m-app-lab" class="content" data-transition="fade">
+<p class="corner">Module 1: Meet the Copilot App</p>
+<h2>Lab: Meet the Copilot App (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Open the workshop repo as a project in the Copilot App</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Start a session and ask: What does this app do?</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Find where the App shows the model, the mode, and the context used</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Open the diff view: [where it lives]</p></div>
+</div>
+<p class="note">Start: running agent work from the Copilot App, not a chat side panel.</p>
+</section>
+<section id="m-app-mobile" class="content" data-transition="fade">
+<p class="corner">Module 1: Meet the Copilot App</p>
+<h2>Lab: Make the app mobile friendly (5 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Run the app and shrink your browser to phone width. Note what breaks.</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">In the Copilot App, ask: Make this app mobile friendly</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Watch what it reads, what it changes, and how it checks its work</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Reload at phone width and compare</p></div>
+</div>
+<p class="note">One vague prompt and it mostly works. The rest of tonight is about making that reliable.</p>
+</section>
+<section id="m-prompt" class="divider" data-transition="fade">
+<h1>Prompting, models, and effort</h1>
+<p class="sub">Module 2</p>
+</section>
+<section id="m-prompt-problem" class="content" data-transition="fade">
+<p class="corner">Module 2: Prompting, models, and effort</p>
+<h2>Problem: Prompting like a search engine</h2>
+<ul>
+<li>Prompting an agent like a search engine gets search-engine results</li>
+<li>One model and one effort level for every job means overpaying or under-powering</li>
+</ul>
+</section>
+<section id="m-prompt-solution" class="content" data-transition="fade">
+<p class="corner">Module 2: Prompting, models, and effort</p>
+<h2>Solution: Say what done looks like</h2>
+<ul>
+<li>Say what done looks like. Agents need acceptance criteria, same as people.</li>
+<li>Match the model and effort to the job</li>
+<li>Bad results? Try a better model before you write more instructions</li>
+</ul>
+</section>
+<section id="m-prompt-lab" class="content" data-transition="fade">
+<p class="corner">Module 2: Prompting, models, and effort</p>
+<h2>Lab: Prompting, models, and effort (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Ask Copilot how a request flows from the Employees page to the database</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Switch to a cheaper model in the App and ask again. Compare answers and cost.</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Rewrite one vague prompt with acceptance criteria and run both</p></div>
+</div>
+<p class="note">Start: stating what done looks like in every prompt.</p>
+</section>
+<section id="m-verify" class="divider" data-transition="fade">
+<h1>Agent verification</h1>
+<p class="sub">Module 3</p>
+</section>
+<section id="m-verify-problem" class="content" data-transition="fade">
+<p class="corner">Module 3: Agent verification</p>
+<h2>Problem: Agents will just do things</h2>
+<ul>
+<li>Agents make assumptions if you let them</li>
+<li>Agents don’t know when they’re done unless you tell them</li>
+</ul>
+</section>
+<section id="m-verify-solution" class="content" data-transition="fade">
+<p class="corner">Module 3: Agent verification</p>
+<h2>Solution: Give agents a way to verify</h2>
+<ul>
+<li>Automated tests the agent can run, and a browser so it can see the app</li>
+<li>One check script that runs everything, so done means the script passes</li>
+<li>A way to verify its work is the biggest productivity boost you can give an agent</li>
+</ul>
+</section>
+<section id="m-verify-lab" class="content" data-transition="fade">
+<p class="corner">Module 3: Agent verification</p>
+<h2>Lab: Agent verification (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Ask Copilot to create scripts/verify.sh that builds and runs the tests</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Break a test on purpose</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Ask Copilot to make verify pass. Watch it find and fix the break.</p></div>
+</div>
+<p class="note">Start: giving every repo one verify command the agent can run.</p>
+</section>
+<section id="m-context" class="divider" data-transition="fade">
+<h1>Context and token management</h1>
+<p class="sub">Module 4</p>
+</section>
+<section id="m-context-problem" class="content" data-transition="fade">
+<p class="corner">Module 4: Context and token management</p>
+<h2>Problem: Agents need context</h2>
+<ul>
+<li>Every message resends the whole conversation plus your instructions</li>
+<li>Past roughly 250K tokens you’re in the Dumb Zone</li>
+<li>If you’re autocompacting, you’ve gone too far</li>
+</ul>
+</section>
+<section id="m-context-solution" class="content" data-transition="fade">
+<p class="corner">Module 4: Context and token management</p>
+<h2>Solution: Manage your context</h2>
+<ul>
+<li>Keep context usage on screen at all times</li>
+<li>Start a new session often. In the App it’s one click.</li>
+<li>New change to a shipped feature? New session, don’t resume the old one.</li>
+</ul>
+</section>
+<section id="m-context-lab" class="content" data-transition="fade">
+<p class="corner">Module 4: Context and token management</p>
+<h2>Lab: Context and token management (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Find the context usage for your current session in the App</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Start a new session and confirm usage starts near zero</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Compare the cost of your two sessions so far</p></div>
+</div>
+<p class="note">Stop: resuming old sessions for new work.</p>
+</section>
+<section id="m-agents" class="divider" data-transition="fade">
+<h1>Right-sizing AGENTS.md</h1>
+<p class="sub">Module 5</p>
+</section>
+<section id="m-agents-problem" class="content" data-transition="fade">
+<p class="corner">Module 5: Right-sizing AGENTS.md</p>
+<h2>Problem: You have instructions</h2>
+<ul>
+<li>Instructions are sent on every message, so every line costs tokens forever</li>
+<li>Agents are smart, ambitious juniors. They copy the patterns they see, good or bad.</li>
+</ul>
+</section>
+<section id="m-agents-solution" class="content" data-transition="fade">
+<p class="corner">Module 5: Right-sizing AGENTS.md</p>
+<h2>Solution: Audit your instructions</h2>
+<ul>
+<li>Delete your AGENTS.md and start over. Models are much better than a year ago.</li>
+<li>Keep it short: mostly don’ts learned from real mistakes</li>
+<li>Set up good patterns in one seam, then point the agent at that seam</li>
+</ul>
+</section>
+<section id="m-agents-lab" class="content" data-transition="fade">
+<p class="corner">Module 5: Right-sizing AGENTS.md</p>
+<h2>Lab: Right-sizing AGENTS.md (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Ask Copilot to generate an AGENTS.md. Note how long it is.</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Delete everything Copilot could work out from the code</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Add one line: run ./scripts/verify.sh before calling any change complete</p></div>
+</div>
+<p class="note">Stop: describing your codebase. Start: listing only what the agent gets wrong.</p>
+</section>
+<section id="m-plan" class="divider" data-transition="fade">
+<h1>Plan mode and right-sizing work</h1>
+<p class="sub">Module 6</p>
+</section>
+<section id="m-plan-problem" class="content" data-transition="fade">
+<p class="corner">Module 6: Plan mode and right-sizing work</p>
+<h2>Problem: AI getting confused</h2>
+<ul>
+<li>Big, vague work confuses the agent and fills its context</li>
+<li>Jumping straight to code hides the assumptions the agent is making</li>
+</ul>
+</section>
+<section id="m-plan-solution" class="content" data-transition="fade">
+<p class="corner">Module 6: Plan mode and right-sizing work</p>
+<h2>Solution: Break work down, then plan</h2>
+<ul>
+<li>Three or more acceptance criteria? Split it. Story says “and”? Split it.</li>
+<li>Plan first. Read the plan, fix the plan, then let the agent build.</li>
+<li>Have the agent interview you before it plans</li>
+</ul>
+</section>
+<section id="m-plan-lab" class="content" data-transition="fade">
+<p class="corner">Module 6: Plan mode and right-sizing work</p>
+<h2>Lab: Plan mode and right-sizing work (5 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Start a new session in plan mode</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Work item: add a phone number field to employees, end to end</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Ask Copilot to interview you until nothing is unclear</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Read the plan in the App and push back on at least one thing</p></div>
+</div>
+<p class="note">Start: approving a plan before any code is written.</p>
+</section>
+<section id="wf-basic" class="content" data-transition="fade">
+<p class="corner">Workflow: Basic</p>
+<h2>Put Part 1 together</h2>
+<div class="wf one">
+<div class="steps">
+<div class="step gate"><p class="num">1.</p><p class="steptext">You: grill the work item with Copilot until nothing is unclear</p></div>
+<div class="step gate"><p class="num">2.</p><p class="steptext">You: approve the plan</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Agent: create a new worktree</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Agent: implement the plan</p></div>
+<div class="step"><p class="num">5.</p><p class="steptext">Agent: run the verify script until it passes</p></div>
+</div>
+</div>
+<p class="note">Done when verify passes and you can add an employee with a phone number in the browser.</p>
+</section>
+<section id="part-2" class="divider" data-transition="fade">
+<h1>Part 2: Intermediate</h1>
+<p class="sub">6:40 to 7:45 · Take your hands off the keyboard, safely</p>
+</section>
+<section id="ai-spectrum" class="content" data-transition="fade">
+<p class="corner">Part 2: Intermediate</p>
+<h2>From AI-assisted to Autopilot</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">AI-assisted: you write the code, Copilot suggests</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Agent with approvals: the agent writes, you approve every step</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Plan, then Autopilot: you approve the plan, the agent runs</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">/ship-it: you see the work again at the pull request</p></div>
+<div class="step"><p class="num">5.</p><p class="steptext">Software factory: you approve ideas, plans, and pull requests</p></div>
+</div>
+<p class="note">Human-led at every level. What changes is where you spend your attention.</p>
+</section>
+<section id="m-auto" class="divider" data-transition="fade">
+<h1>Autopilot mode</h1>
+<p class="sub">Module 7</p>
+</section>
+<section id="m-auto-problem" class="content" data-transition="fade">
+<p class="corner">Module 7: Autopilot mode</p>
+<h2>Problem: Continuously allowing</h2>
+<ul>
+<li>You click Allow over and over and stop reading what you approve</li>
+<li>The agent is only as fast as your attention</li>
+</ul>
+</section>
+<section id="m-auto-solution" class="content" data-transition="fade">
+<p class="corner">Module 7: Autopilot mode</p>
+<h2>Solution: Autopilot</h2>
+<ul>
+<li>Turn on Autopilot so the agent keeps going without asking</li>
+<li>Autopilot has no second model checking if an action is safe. Your environment is the safety net.</li>
+<li>Can this machine reach production? Consider a sandbox.</li>
+</ul>
+</section>
+<section id="m-auto-lab" class="content" data-transition="fade">
+<p class="corner">Module 7: Autopilot mode</p>
+<h2>Lab: Autopilot mode (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Switch your session to Autopilot in the App</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Give it a small item: sorting on the employee table</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Take your hands off the keyboard until it’s done</p></div>
+</div>
+<p class="note">Start: Autopilot in a safe environment. Stop: approving prompts you don’t read.</p>
+</section>
+<section id="m-skills" class="divider" data-transition="fade">
+<h1>Built-in commands and skills</h1>
+<p class="sub">Module 8</p>
+</section>
+<section id="m-skills-problem" class="content" data-transition="fade">
+<p class="corner">Module 8: Built-in commands and skills</p>
+<h2>Problem: Typing the same prompt every day</h2>
+<ul>
+<li>You type the same long prompt every day</li>
+<li>Your process lives in people’s heads, so every agent run does it differently</li>
+</ul>
+</section>
+<section id="m-skills-solution" class="content" data-transition="fade">
+<p class="corner">Module 8: Built-in commands and skills</p>
+<h2>Solution: Skills</h2>
+<ul>
+<li>Learn the built-in commands first: /review, /security-review, /chronicle</li>
+<li>Turn a repeated prompt into a skill: a folder with a SKILL.md</li>
+<li>Skills cost tokens only when used. Instructions cost tokens every message.</li>
+</ul>
+</section>
+<section id="m-skills-lab" class="content" data-transition="fade">
+<p class="corner">Module 8: Built-in commands and skills</p>
+<h2>Lab: Built-in commands and skills (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Run two built-in commands you haven’t used before</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Create a grill-me skill from the interview prompt you used in Part 1</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Create a concise-pr skill that sets your PR title and description format</p></div>
+</div>
+<p class="note">Start: turning any prompt you’ve typed three times into a skill.</p>
+</section>
+<section id="m-parallel" class="divider" data-transition="fade">
+<h1>Parallel sessions, worktrees, and Fusion</h1>
+<p class="sub">Module 9</p>
+</section>
+<section id="m-parallel-problem" class="content" data-transition="fade">
+<p class="corner">Module 9: Parallel sessions, worktrees, and Fusion</p>
+<h2>Problem: Waiting on one agent</h2>
+<ul>
+<li>One session at a time means you wait while the agent works</li>
+<li>Two agents in one folder overwrite each other’s changes</li>
+</ul>
+</section>
+<section id="m-parallel-solution" class="content" data-transition="fade">
+<p class="corner">Module 9: Parallel sessions, worktrees, and Fusion</p>
+<h2>Solution: Parallel sessions in worktrees</h2>
+<ul>
+<li>Run several sessions side by side in the App, each in its own git worktree</li>
+<li>Stop hand-picking subagents. The harness decides that better than we do.</li>
+<li>Copilot Fusion: [what it does and when it’s worth the cost]</li>
+</ul>
+</section>
+<section id="m-parallel-lab" class="content" data-transition="fade">
+<p class="corner">Module 9: Parallel sessions, worktrees, and Fusion</p>
+<h2>Lab: Parallel sessions, worktrees, and Fusion (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Start two sessions, each in its own worktree, on two different exercises</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Watch both from the App while they run</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Check that neither session touched the other’s files</p></div>
+</div>
+<p class="note">Start: one worktree per work item, several at once.</p>
+</section>
+<section id="m-mcp" class="divider" data-transition="fade">
+<h1>MCP servers and CLIs</h1>
+<p class="sub">Module 10</p>
+</section>
+<section id="m-mcp-problem" class="content" data-transition="fade">
+<p class="corner">Module 10: MCP servers and CLIs</p>
+<h2>Problem: The agent only sees your repo</h2>
+<ul>
+<li>The agent only sees your repo. Issues, pipelines, and the browser are out of reach.</li>
+<li>Every MCP server adds its tool descriptions to your context, used or not</li>
+</ul>
+</section>
+<section id="m-mcp-solution" class="content" data-transition="fade">
+<p class="corner">Module 10: MCP servers and CLIs</p>
+<h2>Solution: CLIs first, then MCP</h2>
+<ul>
+<li>Connect your whole delivery cycle: Jira, Figma, GitHub, Azure</li>
+<li>If a CLI exists (gh, az, dotnet), prefer it. No context cost until used.</li>
+<li>Add an MCP server when there’s no good CLI, like a browser</li>
+</ul>
+</section>
+<section id="m-mcp-lab" class="content" data-transition="fade">
+<p class="corner">Module 10: MCP servers and CLIs</p>
+<h2>Lab: MCP servers and CLIs (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Ask Copilot to list the open issues in your fork using gh</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Add a browser MCP server and have Copilot check a page in the running app</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Compare context usage before and after adding the server</p></div>
+</div>
+<p class="note">Start: reaching for a CLI before an MCP server.</p>
+</section>
+<section id="m-guard" class="divider" data-transition="fade">
+<h1>The right guardrails</h1>
+<p class="sub">Module 11</p>
+</section>
+<section id="m-guard-problem" class="content" data-transition="fade">
+<p class="corner">Module 11: The right guardrails</p>
+<h2>Problem: The same mistake twice</h2>
+<ul>
+<li>The agent makes the same mistake twice and you fix it by hand twice</li>
+<li>“Follow our conventions” works most of the time. Most of the time isn’t a guardrail.</li>
+</ul>
+</section>
+<section id="m-guard-solution" class="content" data-transition="fade">
+<p class="corner">Module 11: The right guardrails</p>
+<h2>Solution: Prefer deterministic checks</h2>
+<ul>
+<li>First a deterministic check, then a better model, then an instruction</li>
+<li>Move rules out of AGENTS.md and into checks</li>
+<li>Have Copilot review your last 100 PRs for comments a check could catch</li>
+</ul>
+</section>
+<section id="m-guard-lab" class="content" data-transition="fade">
+<p class="corner">Module 11: The right guardrails</p>
+<h2>Lab: The right guardrails (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Add dotnet format --verify-no-changes and warnings-as-errors to verify</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Add a code coverage threshold to verify</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Run /chronicle and turn one finding into a check, not an instruction</p></div>
+</div>
+<p class="note">Stop: adding a line to AGENTS.md when a check could do the job.</p>
+</section>
+<section id="guardrails-list" class="content" data-transition="fade">
+<p class="corner">Module 11: The right guardrails</p>
+<h2>Guardrails worth having</h2>
+<ul>
+<li>Formatter and linter: dotnet format</li>
+<li>Treat warnings as errors</li>
+<li>100% code coverage. Explicitly ignore what you won’t test.</li>
+<li>Cyclomatic complexity under 10</li>
+<li>CRAP score: complexity² × (1 − coverage)³ + complexity</li>
+</ul>
+<p class="note">Enforce the same check script in CI. Deterministic checks give the same answer every time.</p>
+</section>
+<section id="m-review" class="divider" data-transition="fade">
+<h1>Copilot code review and PR classifiers</h1>
+<p class="sub">Module 12</p>
+</section>
+<section id="m-review-problem" class="content" data-transition="fade">
+<p class="corner">Module 12: Copilot code review and PR classifiers</p>
+<h2>Problem: Writing faster, more to review</h2>
+<ul>
+<li>Agents write far more code than before. The bottleneck is now code review.</li>
+<li>Reading every line of every PR with the same care doesn’t scale</li>
+</ul>
+</section>
+<section id="m-review-solution" class="content" data-transition="fade">
+<p class="corner">Module 12: Copilot code review and PR classifiers</p>
+<h2>Solution: Stop reading every line</h2>
+<ul>
+<li>Copilot reviews every PR first: /review and /security-review</li>
+<li>Classify by risk: 1 means AI can approve, 2 means one person, 3 means two senior people</li>
+<li>It doesn’t replace human review. It aims it.</li>
+</ul>
+</section>
+<section id="m-review-lab" class="content" data-transition="fade">
+<p class="corner">Module 12: Copilot code review and PR classifiers</p>
+<h2>Lab: Copilot code review and PR classifiers (5 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Turn on Copilot code review for your fork</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Ask: if you had to review any PR in under 5 minutes, what would you change?</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Write down what would make a PR a 1, a 2, or a 3 on your team</p></div>
+</div>
+<p class="note">Start: matching review depth to risk.</p>
+</section>
+<section id="wf-ship-it" class="content" data-transition="fade">
+<p class="corner">Workflow: /ship-it</p>
+<h2>One command from issue to green pull request</h2>
+<div class="wf">
+<div class="steps">
+<div class="step gate"><p class="num">1.</p><p class="steptext">You: grill on a GitHub issue, Jira issue, or free text</p></div>
+<div class="step gate"><p class="num">2.</p><p class="steptext">You: approve the plan, then switch to Autopilot</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Agent: create a new worktree</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Agent: implement the plan</p></div>
+<div class="step"><p class="num">5.</p><p class="steptext">Agent: run verify until it passes</p></div>
+<div class="step"><p class="num">6.</p><p class="steptext">Agent: code review and simplify. Ask about anything unsure.</p></div>
+<div class="step"><p class="num">7.</p><p class="steptext">Agent: security review. Unsure? Write a test that proves it.</p></div>
+</div>
+<div class="steps">
+<div class="step"><p class="num">8.</p><p class="steptext">Agent: run verify again</p></div>
+<div class="step"><p class="num">9.</p><p class="steptext">Agent: smoke test the running app</p></div>
+<div class="step"><p class="num">10.</p><p class="steptext">Agent: open a draft PR with the concise-pr skill</p></div>
+<div class="step"><p class="num">11.</p><p class="steptext">Agent: watch CI and fix failures</p></div>
+<div class="step"><p class="num">12.</p><p class="steptext">Agent: address Copilot code review comments</p></div>
+<div class="step"><p class="num">13.</p><p class="steptext">Agent: notify you when the PR is green</p></div>
+<div class="step gate"><p class="num">14.</p><p class="steptext">You: mark it ready, then approve or request changes</p></div>
+</div>
+</div>
+<p class="note">Highlighted steps start with “You”. Everything else runs on Autopilot.</p>
+</section>
+<section id="wf-ship-it-lab" class="content" data-transition="fade">
+<p class="corner">Workflow: /ship-it</p>
+<h2>Lab: Ship an issue while you watch</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Create a ship-it skill that runs the steps on the last slide</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Create a GitHub issue in your fork: paging on GET /api/employees</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Start a new session in the App, run /ship-it on the issue, and step away</p></div>
+</div>
+<p class="note">Done when a draft PR is open and you were only asked about the plan.</p>
+</section>
+<section id="part-3" class="divider" data-transition="fade">
+<h1>Part 3: Advanced</h1>
+<p class="sub">7:50 to 8:10 · Agents that start without you, and a process that improves itself</p>
+</section>
+<section id="out-of-stories" class="content" data-transition="fade">
+<p class="corner">Part 3: Advanced</p>
+<h2>“We’re out of stories”</h2>
+<ul>
+<li>Do this well and you will run out of ready work, fast</li>
+<li>Pay down the technical debt you never had time for</li>
+<li>Get the docs up to date and the error logs to zero</li>
+<li>Turn old PR comments into automated checks</li>
+</ul>
+<p class="note">While product catches up, agents can do the work you always skipped.</p>
+</section>
+<section id="m-gaw" class="divider" data-transition="fade">
+<h1>GitHub Agentic Workflows</h1>
+<p class="sub">Module 13</p>
+</section>
+<section id="m-gaw-problem" class="content" data-transition="fade">
+<p class="corner">Module 13: GitHub Agentic Workflows</p>
+<h2>Problem: Everything needs you to start it</h2>
+<ul>
+<li>Everything so far needs you at a keyboard to start it</li>
+<li>Triage, stale docs, and CI failures pile up while you’re busy</li>
+</ul>
+</section>
+<section id="m-gaw-solution" class="content" data-transition="fade">
+<p class="corner">Module 13: GitHub Agentic Workflows</p>
+<h2>Solution: Agents on events and schedules</h2>
+<ul>
+<li>Run agents on GitHub events and schedules, not just from the App</li>
+<li>Example: on every PR, compare the change to the docs and flag the gaps</li>
+<li>Start read-only: triage and reports before anything that writes code</li>
+</ul>
+</section>
+<section id="m-gaw-lab" class="content" data-transition="fade">
+<p class="corner">Module 13: GitHub Agentic Workflows</p>
+<h2>Lab: GitHub Agentic Workflows (10 min)</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Add an agentic workflow that labels and triages new issues</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Open an issue in your fork</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Watch the workflow run and check the labels it chose</p></div>
+</div>
+<p class="note">Start: with one read-only workflow and earn trust from there.</p>
+</section>
+<section id="m-factory" class="divider" data-transition="fade">
+<h1>Software factory</h1>
+<p class="sub">Module 14</p>
+</section>
+<section id="m-factory-problem" class="content" data-transition="fade">
+<p class="corner">Module 14: Software factory</p>
+<h2>Problem: /ship-it still waits on you</h2>
+<ul>
+<li>/ship-it still waits for you to pick the work and kick it off</li>
+<li>The process doesn’t get better on its own. The same stops happen every week.</li>
+</ul>
+</section>
+<section id="m-factory-solution" class="content" data-transition="fade">
+<p class="corner">Module 14: Software factory</p>
+<h2>Solution: A human-led factory</h2>
+<ul>
+<li>Wrap /ship-it with intake at the front and learning at the back</li>
+<li>Human-led, agentic-first: people stay at the gates that matter</li>
+<li>Measure every station so the factory can improve itself</li>
+</ul>
+</section>
+<section id="wf-factory" class="content" data-transition="fade">
+<p class="corner">Workflow: Software factory</p>
+<h2>Lights on: intake at the front, learning at the back</h2>
+<div class="wf">
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Agent: collect ideas from the backlog, errors, feedback, and telemetry</p></div>
+<div class="step gate"><p class="num">2.</p><p class="steptext">You: approve which ideas to work</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Agent: write a plan</p></div>
+<div class="step gate"><p class="num">4.</p><p class="steptext">You: approve the plan</p></div>
+<div class="step"><p class="num">5.</p><p class="steptext">Agent: build, verify, review, and open the PR</p></div>
+</div>
+<div class="steps">
+<div class="step"><p class="num">6.</p><p class="steptext">Agent: attach evidence that each acceptance criterion is met</p></div>
+<div class="step gate"><p class="num">7.</p><p class="steptext">You: approve or request changes</p></div>
+<div class="step"><p class="num">8.</p><p class="steptext">Agent: record how long each station took and where it stopped</p></div>
+<div class="step"><p class="num">9.</p><p class="steptext">Agent: kaizen. Propose fixes to the factory itself.</p></div>
+<div class="step gate"><p class="num">10.</p><p class="steptext">You: approve any change to the factory</p></div>
+</div>
+</div>
+<p class="note">Highlighted steps start with “You”. Those are the human gates.</p>
+</section>
+<section id="m-factory-lab" class="content" data-transition="fade">
+<p class="corner">Module 14: Software factory</p>
+<h2>Lab: Design your own factory</h2>
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Write down the three gates you would keep a person at on your team</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">Pick the one station you would automate first</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Decide how you would measure it</p></div>
+</div>
+<p class="note">Start: enforcing quality in the pipeline. It makes everything else tonight safe.</p>
+</section>
+<section id="takeaways" class="divider" data-transition="fade">
+<h1>Takeaways</h1>
+</section>
+<section id="todo" class="content" data-transition="fade">
+<h2>Your low-hanging fruit to-do list</h2>
+<div class="wf">
+<div class="steps">
+<div class="step"><p class="num">1.</p><p class="steptext">Tests and 100% coverage. No excuses anymore.</p></div>
+<div class="step"><p class="num">2.</p><p class="steptext">A check script: formatter, linter, tests</p></div>
+<div class="step"><p class="num">3.</p><p class="steptext">Tell the agent about it in AGENTS.md</p></div>
+<div class="step"><p class="num">4.</p><p class="steptext">Enforce the check script in CI</p></div>
+<div class="step"><p class="num">5.</p><p class="steptext">Connect your tools through CLIs</p></div>
+</div>
+<div class="steps">
+<div class="step"><p class="num">6.</p><p class="steptext">Use AI for a first-pass code review</p></div>
+<div class="step"><p class="num">7.</p><p class="steptext">Start in plan mode and graduate up</p></div>
+<div class="step"><p class="num">8.</p><p class="steptext">Turn repeated prompts into skills</p></div>
+<div class="step"><p class="num">9.</p><p class="steptext">Use Autopilot in a safe environment</p></div>
+<div class="step"><p class="num">10.</p><p class="steptext">Work from the Copilot App</p></div>
+</div>
+</div>
+<p class="note">You are still responsible for the code the agent writes.</p>
+</section>
+<section id="reframe" class="content" data-transition="fade">
+<h2>The reframe</h2>
+<ul>
+<li>Writing code was never the point</li>
+<li>Solving business problems is</li>
+<li>Get closer to the customer and understand the why</li>
+</ul>
+</section>
+<section id="monday" class="content" data-transition="fade">
+<h2>On Monday</h2>
+<div class="two">
+<div class="col"><h3>Start</h3>
+<ul>
+<li>One verify command in every repo</li>
+<li>Approve a plan before any code</li>
+<li>One worktree per work item</li>
+<li>Match review depth to risk</li>
+</ul>
+</div>
+<div class="col"><h3>Stop</h3>
+<ul>
+<li>Resuming old sessions for new work</li>
+<li>Describing your codebase in AGENTS.md</li>
+<li>Approving prompts you don’t read</li>
+<li>Adding instructions when a check would do</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="change" class="content" data-transition="fade">
+<h2>Even more change is coming</h2>
+<ul>
+<li>“Change has never been this fast, but never will be this slow again”</li>
+<li>These tools are the worst they’re going to be today, and that’s exciting</li>
+<li>Hopefully you got at least one idea you can take back to work</li>
+<li>This deck is your resource. It’s up at scottsauber.com.</li>
+</ul>
+</section>
+<section id="questions" class="divider cover" data-transition="fade">
+<h1>Questions?</h1>
+<p class="sub">Labs: github.com/scottsauberlt/copilot-workshop</p>
+<p class="foot-left">Slides at scottsauber.com</p>
+<p class="foot-right">@scottsauber</p>
+</section>
+<section id="close" class="divider cover" data-transition="fade">
+<h1>Thanks!</h1>
+<p class="foot-left">Slides at scottsauber.com</p>
+<p class="foot-right">@scottsauber</p>
+</section>
+</div>
+<div id="count"></div>
+<script>
+document.documentElement.classList.add('js');
+const s = [...document.querySelectorAll('#stage section')], stage = document.getElementById('stage'), count = document.getElementById('count');
+let i = Math.max(0, s.findIndex(x => '#' + x.id === location.hash));
+function show(n) { i = Math.min(s.length - 1, Math.max(0, n)); s.forEach((x, k) => x.classList.toggle('on', k === i)); history.replaceState(null, '', '#' + s[i].id); count.textContent = (i + 1) + ' / ' + s.length; }
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ') translate(-50%, -50%)'; }
+addEventListener('resize', fit);
+addEventListener('keydown', e => { if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) show(i + 1); else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) show(i - 1); else if (e.key === 'Home') show(0); else if (e.key === 'End') show(s.length - 1); });
+addEventListener('click', e => show(i + (e.clientX < innerWidth / 3 ? -1 : 1)));
+fit(); show(i);
+</script>
+</body>
+</html>
