@@ -2,6 +2,10 @@
 
 A small **HR Employee Management** app for a GitHub Copilot workshop, built with **.NET 10** and **Blazor WebAssembly**.
 
+## Workshop
+
+The agenda and labs are in [workshop/](workshop/README.md).
+
 ## Features
 
 - **Dashboard** with headcount, active employees, department count, and recent hires
