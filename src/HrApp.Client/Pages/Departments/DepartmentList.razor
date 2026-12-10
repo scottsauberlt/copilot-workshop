@@ -54,7 +54,7 @@ else
 
     private async Task DeleteAsync(DepartmentDto department)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Delete the {department.Name} department?"))
+        if (!await JS.ConfirmAsync($"Delete the {department.Name} department?"))
         {
             return;
         }

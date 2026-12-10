@@ -1,5 +1,3 @@
-using System.Net.Http.Json;
-
 namespace HrApp.Client.Services;
 
 /// <summary>

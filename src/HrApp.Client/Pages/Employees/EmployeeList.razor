@@ -96,7 +96,7 @@ else
 
     private async Task DeleteAsync(EmployeeDto employee)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Delete {employee.FullName}?"))
+        if (!await JS.ConfirmAsync($"Delete {employee.FullName}?"))
         {
             return;
         }

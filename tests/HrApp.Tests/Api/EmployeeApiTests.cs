@@ -1,10 +1,9 @@
 using System.Net;
-using System.Net.Http.Json;
 using HrApp.Shared;
 
 namespace HrApp.Tests;
 
-public class EmployeeApiTests : IDisposable
+public sealed class EmployeeApiTests : IDisposable
 {
     private readonly HrAppFactory factory = new();
     private readonly HttpClient client;
