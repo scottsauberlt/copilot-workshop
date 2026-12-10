@@ -20,6 +20,17 @@
 3. Find where the App shows the model, the mode, and the context used
 4. Open the diff view: [where it lives]
 
+## Lab: Make the app mobile friendly (5 min)
+
+This one shows what's possible before we teach any technique.
+
+1. Run the app and shrink your browser to phone width. Note what breaks.
+2. In the Copilot App, ask: `Make this app mobile friendly`
+3. Watch what it reads, what it changes, and how it checks its work
+4. Reload at phone width and compare
+
+One vague prompt and it mostly works. The rest of tonight is about making that reliable.
+
 ## Takeaway
 
 Start: running agent work from the Copilot App, not a chat side panel.
