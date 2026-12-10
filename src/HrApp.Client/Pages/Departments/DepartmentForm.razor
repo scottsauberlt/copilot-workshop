@@ -1,0 +1,76 @@
+@page "/departments/new"
+@page "/departments/{Id:int}/edit"
+@inject DepartmentApiClient DepartmentApi
+@inject NavigationManager Navigation
+
+<PageTitle>@Title</PageTitle>
+
+<h1>@Title</h1>
+
+@if (model is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="SaveAsync" FormName="department-form" class="col-lg-6">
+        <DataAnnotationsValidator />
+        <ServerValidationErrors Result="saveResult" />
+
+        <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <InputText id="name" class="form-control" @bind-Value="model.Name" />
+            <ValidationMessage For="() => model.Name" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <InputTextArea id="description" class="form-control" rows="3" @bind-Value="model.Description" />
+            <ValidationMessage For="() => model.Description" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@saving">Save</button>
+        <a class="btn btn-link" href="departments">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private DepartmentEditModel? model;
+    private ApiResult? saveResult;
+    private bool saving;
+
+    private string Title => Id is null ? "Add department" : "Edit department";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is null)
+        {
+            model = new DepartmentEditModel();
+            return;
+        }
+
+        var department = await DepartmentApi.GetAsync(Id.Value);
+        if (department is null)
+        {
+            Navigation.NavigateTo("departments");
+            return;
+        }
+
+        model = new DepartmentEditModel { Name = department.Name, Description = department.Description };
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        saveResult = Id is null
+            ? await DepartmentApi.CreateAsync(model!)
+            : await DepartmentApi.UpdateAsync(Id.Value, model!);
+        saving = false;
+
+        if (saveResult.Succeeded)
+        {
+            Navigation.NavigateTo("departments");
+        }
+    }
+}

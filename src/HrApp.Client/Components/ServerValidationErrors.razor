@@ -1,0 +1,23 @@
+@* Shows errors returned by the API (e.g. "email already exists") that client-side validation can't catch. *@
+@if (Result is { Succeeded: false })
+{
+    <div class="alert alert-danger" role="alert">
+        @if (Result.ValidationErrors.Count > 0)
+        {
+            <ul class="mb-0">
+                @foreach (var message in Result.ValidationErrors.SelectMany(e => e.Value))
+                {
+                    <li>@message</li>
+                }
+            </ul>
+        }
+        else
+        {
+            @Result.ErrorMessage
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public ApiResult? Result { get; set; }
+}

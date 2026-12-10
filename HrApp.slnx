@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HrApp.Client/HrApp.Client.csproj" />
+    <Project Path="src/HrApp.Shared/HrApp.Shared.csproj" />
+    <Project Path="src/HrApp/HrApp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HrApp.Tests/HrApp.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,65 @@
+@page "/departments"
+@inject DepartmentApiClient DepartmentApi
+@inject IJSRuntime JS
+
+<PageTitle>Departments</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Departments</h1>
+    <a class="btn btn-primary" href="departments/new">Add department</a>
+</div>
+
+<ServerValidationErrors Result="deleteResult" />
+
+@if (departments is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Employees</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var department in departments)
+            {
+                <tr>
+                    <td>@department.Name</td>
+                    <td>@department.Description</td>
+                    <td><a href="employees?departmentId=@department.Id">@department.EmployeeCount</a></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" href="departments/@department.Id/edit">Edit</a>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteAsync(department)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<DepartmentDto>? departments;
+    private ApiResult? deleteResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        departments = await DepartmentApi.GetAllAsync();
+    }
+
+    private async Task DeleteAsync(DepartmentDto department)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"Delete the {department.Name} department?"))
+        {
+            return;
+        }
+
+        deleteResult = await DepartmentApi.DeleteAsync(department.Id);
+        departments = await DepartmentApi.GetAllAsync();
+    }
+}
