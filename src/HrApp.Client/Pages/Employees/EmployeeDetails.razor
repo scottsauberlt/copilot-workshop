@@ -1,0 +1,55 @@
+@page "/employees/{Id:int}"
+@inject EmployeeApiClient EmployeeApi
+
+<PageTitle>Employee details</PageTitle>
+
+@if (loading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (employee is null)
+{
+    <div class="alert alert-warning">Employee not found.</div>
+    <a href="employees">Back to employees</a>
+}
+else
+{
+    <h1>@employee.FullName</h1>
+
+    <dl class="row">
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9"><a href="mailto:@employee.Email">@employee.Email</a></dd>
+
+        <dt class="col-sm-3">Job title</dt>
+        <dd class="col-sm-9">@employee.JobTitle</dd>
+
+        <dt class="col-sm-3">Department</dt>
+        <dd class="col-sm-9">@employee.DepartmentName</dd>
+
+        <dt class="col-sm-3">Hire date</dt>
+        <dd class="col-sm-9">@employee.HireDate.ToString("D")</dd>
+
+        <dt class="col-sm-3">Salary</dt>
+        <dd class="col-sm-9">@employee.Salary.ToString("C0")</dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">@(employee.IsActive ? "Active" : "Inactive")</dd>
+    </dl>
+
+    <a class="btn btn-primary" href="employees/@employee.Id/edit">Edit</a>
+    <a class="btn btn-link" href="employees">Back to employees</a>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private EmployeeDto? employee;
+    private bool loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        loading = true;
+        employee = await EmployeeApi.GetAsync(Id);
+        loading = false;
+    }
+}

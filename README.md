@@ -1,1 +1,69 @@
 # copilot-workshop
+
+A small **HR Employee Management** app for a GitHub Copilot workshop, built with **.NET 10** and **Blazor WebAssembly**.
+
+## Features
+
+- **Dashboard** with headcount, active employees, department count, and recent hires
+- **Employees**: list, search by name, email, or job title, filter by department, then view, add, edit, or delete
+- **Departments**: list with employee counts, then add, edit, or delete. A department that still has employees can't be deleted.
+- Validation runs in the browser (DataAnnotations) and on the server (unique email and department name)
+- A SQLite database is created and seeded with sample data on first run
+
+## Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+
+## Run the app
+
+```bash
+dotnet run --project src/HrApp
+```
+
+Then open the URL shown in the console (for example `http://localhost:5197`).
+
+The database file `hrapp.db` is created in the folder you run the command from. To reset the sample data, delete the file and restart the app.
+
+## Run the tests
+
+```bash
+dotnet test
+```
+
+The tests start the real app in memory with `WebApplicationFactory`, and each test gets its own temporary SQLite database.
+
+## Project structure
+
+```
+HrApp.slnx
+src/
+  HrApp/             ASP.NET Core host: serves the Blazor app and the JSON API
+    Data/            EF Core entities, DbContext, and seed data
+    Endpoints/       Minimal API endpoints (/api/employees, /api/departments, /api/dashboard)
+  HrApp.Client/      Blazor WebAssembly UI (runs in the browser)
+    Pages/           Dashboard, Employees, and Departments pages
+    Services/        Typed HttpClient wrappers for the API
+  HrApp.Shared/      DTOs and validation models shared by the client and server
+tests/
+  HrApp.Tests/       xUnit API integration tests
+```
+
+### How it fits together
+
+```mermaid
+flowchart LR
+    Browser["Blazor WebAssembly<br/>(HrApp.Client)"] -- "HTTP /api/*" --> Api["Minimal APIs<br/>(HrApp)"]
+    Api -- EF Core --> Db[(SQLite<br/>hrapp.db)]
+    Shared["HrApp.Shared<br/>DTOs + validation"] -.-> Browser
+    Shared -.-> Api
+```
+
+## Workshop exercise ideas
+
+1. Add a **phone number** field to employees, end to end (entity, DTO, form, details page, and tests).
+2. Add **sorting** to the employee table by clicking the column headers.
+3. Add **paging** to `GET /api/employees`.
+4. Add a **manager** relationship so an employee can report to another employee.
+5. Track **time off requests** with a new entity, API, and pages.
+6. Add a **salary by department** report to the dashboard.
+7. Write **bUnit** component tests for the employee form.

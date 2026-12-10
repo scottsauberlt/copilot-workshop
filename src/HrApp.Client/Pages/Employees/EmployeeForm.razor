@@ -1,0 +1,131 @@
+@page "/employees/new"
+@page "/employees/{Id:int}/edit"
+@inject EmployeeApiClient EmployeeApi
+@inject DepartmentApiClient DepartmentApi
+@inject NavigationManager Navigation
+
+<PageTitle>@Title</PageTitle>
+
+<h1>@Title</h1>
+
+@if (model is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="SaveAsync" FormName="employee-form" class="col-lg-8">
+        <DataAnnotationsValidator />
+        <ServerValidationErrors Result="saveResult" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="firstName">First name</label>
+                <InputText id="firstName" class="form-control" @bind-Value="model.FirstName" />
+                <ValidationMessage For="() => model.FirstName" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="lastName">Last name</label>
+                <InputText id="lastName" class="form-control" @bind-Value="model.LastName" />
+                <ValidationMessage For="() => model.LastName" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="email">Email</label>
+                <InputText id="email" type="email" class="form-control" @bind-Value="model.Email" />
+                <ValidationMessage For="() => model.Email" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="jobTitle">Job title</label>
+                <InputText id="jobTitle" class="form-control" @bind-Value="model.JobTitle" />
+                <ValidationMessage For="() => model.JobTitle" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="department">Department</label>
+                <InputSelect id="department" class="form-select" @bind-Value="model.DepartmentId">
+                    <option value="0">-- Select a department --</option>
+                    @foreach (var department in departments)
+                    {
+                        <option value="@department.Id">@department.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => model.DepartmentId" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="hireDate">Hire date</label>
+                <InputDate id="hireDate" class="form-control" @bind-Value="model.HireDate" />
+                <ValidationMessage For="() => model.HireDate" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="salary">Salary</label>
+                <InputNumber id="salary" class="form-control" @bind-Value="model.Salary" />
+                <ValidationMessage For="() => model.Salary" />
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check">
+                    <InputCheckbox id="isActive" class="form-check-input" @bind-Value="model.IsActive" />
+                    <label class="form-check-label" for="isActive">Active</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary" disabled="@saving">Save</button>
+            <a class="btn btn-link" href="employees">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private EmployeeEditModel? model;
+    private List<DepartmentDto> departments = [];
+    private ApiResult? saveResult;
+    private bool saving;
+
+    private string Title => Id is null ? "Add employee" : "Edit employee";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        departments = await DepartmentApi.GetAllAsync();
+
+        if (Id is null)
+        {
+            model = new EmployeeEditModel();
+            return;
+        }
+
+        var employee = await EmployeeApi.GetAsync(Id.Value);
+        if (employee is null)
+        {
+            Navigation.NavigateTo("employees");
+            return;
+        }
+
+        model = new EmployeeEditModel
+        {
+            FirstName = employee.FirstName,
+            LastName = employee.LastName,
+            Email = employee.Email,
+            JobTitle = employee.JobTitle,
+            DepartmentId = employee.DepartmentId,
+            HireDate = employee.HireDate,
+            Salary = employee.Salary,
+            IsActive = employee.IsActive
+        };
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        saveResult = Id is null
+            ? await EmployeeApi.CreateAsync(model!)
+            : await EmployeeApi.UpdateAsync(Id.Value, model!);
+        saving = false;
+
+        if (saveResult.Succeeded)
+        {
+            Navigation.NavigateTo("employees");
+        }
+    }
+}
